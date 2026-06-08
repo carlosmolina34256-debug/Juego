@@ -1,0 +1,1293 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Ascenso a la Memoria — Torre del Olvido</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  --negro: #0d0d0f;
+  --carbon: #16161a;
+  --gris1: #1e1e24;
+  --gris2: #2a2a35;
+  --crema: #f0e8d0;
+  --oro: #f5c842;
+  --oro2: #e8a820;
+  --rojo: #e8341a;
+  --rojo2: #ff5533;
+  --lava1: #ff4500;
+  --lava2: #ff8c00;
+  --lava3: #ffcc00;
+  --verde: #22c55e;
+  --verde2: #16a34a;
+  --azul: #3b82f6;
+  --azul2: #1d4ed8;
+  --morado: #8b5cf6;
+  --bebas: 'Bebas Neue', sans-serif;
+  --nunito: 'Nunito', sans-serif;
+}
+
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+html, body { width:100%; height:100%; overflow:hidden; touch-action:manipulation; }
+
+body {
+  background: var(--negro);
+  font-family: var(--nunito);
+  color: var(--crema);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ═══════════════════════════════════
+   PANTALLAS
+═══════════════════════════════════ */
+.screen {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .35s ease;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+.screen.active {
+  opacity: 1;
+  pointer-events: all;
+}
+
+/* ═══════════════════════════════════
+   PANTALLA: INICIO
+═══════════════════════════════════ */
+#screen-inicio {
+  background: radial-gradient(ellipse at 50% 80%, rgba(232,52,26,.25) 0%, transparent 60%),
+              linear-gradient(180deg, #0d0d0f 0%, #1a0a04 100%);
+}
+
+.logo-torre {
+  font-size: clamp(4rem, 18vw, 9rem);
+  line-height: 1;
+  margin-bottom: .5rem;
+  animation: floatY 3s ease-in-out infinite;
+  filter: drop-shadow(0 0 30px rgba(245,200,66,.4));
+}
+@keyframes floatY {
+  0%,100% { transform: translateY(0); }
+  50% { transform: translateY(-12px); }
+}
+
+.titulo-juego {
+  font-family: var(--bebas);
+  font-size: clamp(2.5rem, 10vw, 6rem);
+  letter-spacing: .05em;
+  text-align: center;
+  line-height: 1;
+  margin-bottom: .3rem;
+  background: linear-gradient(180deg, #fff 0%, var(--oro) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.subtitulo-juego {
+  font-family: var(--bebas);
+  font-size: clamp(1rem, 4vw, 1.8rem);
+  letter-spacing: .15em;
+  color: var(--rojo2);
+  text-align: center;
+  margin-bottom: 2rem;
+}
+
+.descripcion-juego {
+  font-size: clamp(.82rem, 3vw, 1rem);
+  color: rgba(240,232,208,.7);
+  text-align: center;
+  max-width: 340px;
+  line-height: 1.6;
+  margin-bottom: 2rem;
+}
+
+.avatar-selector {
+  margin-bottom: 1.8rem;
+  text-align: center;
+}
+.avatar-label {
+  font-family: var(--bebas);
+  font-size: 1.1rem;
+  letter-spacing: .15em;
+  color: var(--oro);
+  margin-bottom: .7rem;
+}
+.avatares-grid {
+  display: flex;
+  gap: .7rem;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+.av-btn {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  border: 2px solid var(--gris2);
+  background: var(--gris1);
+  font-size: 1.6rem;
+  cursor: pointer;
+  transition: all .2s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.av-btn:hover, .av-btn.sel {
+  border-color: var(--oro);
+  background: rgba(245,200,66,.15);
+  transform: scale(1.1);
+  box-shadow: 0 0 16px rgba(245,200,66,.4);
+}
+
+.nombre-input {
+  background: var(--gris1);
+  border: 2px solid var(--gris2);
+  color: var(--crema);
+  font-family: var(--nunito);
+  font-size: 1rem;
+  font-weight: 700;
+  padding: .8rem 1.2rem;
+  border-radius: 12px;
+  width: 260px;
+  text-align: center;
+  margin-bottom: 1.5rem;
+  outline: none;
+  transition: border-color .2s;
+}
+.nombre-input::placeholder { color: rgba(240,232,208,.3); font-weight:400; }
+.nombre-input:focus { border-color: var(--oro); }
+
+.btn-jugar {
+  background: linear-gradient(135deg, var(--rojo), var(--rojo2));
+  color: #fff;
+  font-family: var(--bebas);
+  font-size: clamp(1.4rem, 5vw, 2rem);
+  letter-spacing: .15em;
+  padding: .9rem 3rem;
+  border: none;
+  border-radius: 14px;
+  cursor: pointer;
+  transition: all .2s;
+  box-shadow: 0 8px 30px rgba(232,52,26,.5);
+}
+.btn-jugar:hover { transform: translateY(-3px) scale(1.03); box-shadow: 0 12px 40px rgba(232,52,26,.7); }
+.btn-jugar:active { transform: scale(.97); }
+
+/* ═══════════════════════════════════
+   PANTALLA: JUEGO
+═══════════════════════════════════ */
+#screen-juego {
+  background: var(--negro);
+  padding: 0;
+  justify-content: flex-start;
+  overflow: hidden;
+}
+
+.juego-layout {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  max-width: 480px;
+  margin: 0 auto;
+  position: relative;
+}
+
+/* HUD */
+.hud {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: .6rem 1rem;
+  background: rgba(13,13,15,.95);
+  border-bottom: 1px solid var(--gris2);
+  z-index: 10;
+  gap: .5rem;
+  flex-shrink: 0;
+}
+.hud-piso {
+  font-family: var(--bebas);
+  font-size: 1.3rem;
+  letter-spacing: .1em;
+  color: var(--oro);
+  white-space: nowrap;
+}
+.hud-jugador {
+  display: flex;
+  align-items: center;
+  gap: .4rem;
+  font-size: .85rem;
+  font-weight: 700;
+  color: var(--crema);
+  min-width: 0;
+}
+.hud-avatar { font-size: 1.3rem; }
+.hud-nombre {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 90px;
+}
+.hud-vidas {
+  display: flex;
+  gap: 2px;
+  font-size: 1rem;
+}
+
+/* Timer circular */
+.timer-wrap {
+  position: relative;
+  width: 46px;
+  height: 46px;
+  flex-shrink: 0;
+}
+.timer-svg { transform: rotate(-90deg); }
+.timer-bg { fill:none; stroke:var(--gris2); stroke-width:4; }
+.timer-ring {
+  fill:none;
+  stroke:var(--verde);
+  stroke-width:4;
+  stroke-linecap:round;
+  stroke-dasharray: 125.6;
+  stroke-dashoffset: 0;
+  transition: stroke .3s, stroke-dashoffset .1s linear;
+}
+.timer-num {
+  position:absolute;
+  inset:0;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-family:var(--bebas);
+  font-size:1.1rem;
+  color:var(--crema);
+}
+
+/* TORRE CANVAS AREA */
+.torre-area {
+  position: relative;
+  overflow: hidden;
+  flex: 1;
+  min-height: 0;
+}
+
+/* Canvas de la torre */
+#canvas-torre {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* ÁREA PREGUNTA */
+.pregunta-area {
+  background: rgba(13,13,15,.97);
+  border-top: 2px solid var(--gris2);
+  padding: .8rem 1rem 1rem;
+  flex-shrink: 0;
+  max-height: 55vh;
+  overflow-y: auto;
+}
+
+.pregunta-num {
+  font-family: var(--bebas);
+  font-size: .85rem;
+  letter-spacing: .2em;
+  color: var(--gris2);
+  margin-bottom: .3rem;
+  filter: brightness(2.5);
+}
+
+.pregunta-texto {
+  font-size: clamp(.88rem, 3.2vw, 1.05rem);
+  font-weight: 700;
+  color: var(--crema);
+  line-height: 1.45;
+  margin-bottom: .9rem;
+}
+
+.opciones-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: .55rem;
+}
+
+.opcion-btn {
+  background: var(--gris1);
+  border: 2px solid var(--gris2);
+  color: var(--crema);
+  font-family: var(--nunito);
+  font-size: clamp(.78rem, 2.8vw, .92rem);
+  font-weight: 700;
+  padding: .75rem .6rem;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: all .18s;
+  line-height: 1.3;
+  text-align: center;
+  min-height: 52px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  -webkit-tap-highlight-color: transparent;
+}
+.opcion-btn:hover:not(:disabled) {
+  border-color: var(--oro);
+  background: rgba(245,200,66,.1);
+  transform: translateY(-2px);
+}
+.opcion-btn:active:not(:disabled) { transform: scale(.97); }
+.opcion-btn.correcto {
+  background: rgba(34,197,94,.2);
+  border-color: var(--verde);
+  color: var(--verde);
+}
+.opcion-btn.incorrecto {
+  background: rgba(232,52,26,.2);
+  border-color: var(--rojo);
+  color: var(--rojo2);
+}
+.opcion-btn:disabled { cursor: default; opacity: .7; }
+
+/* Feedback rápido */
+.feedback-banner {
+  text-align: center;
+  font-family: var(--bebas);
+  font-size: 1.3rem;
+  letter-spacing: .1em;
+  padding: .4rem;
+  border-radius: 8px;
+  margin-bottom: .5rem;
+  display: none;
+}
+.feedback-banner.show { display: block; }
+.feedback-banner.ok { background: rgba(34,197,94,.2); color: var(--verde); }
+.feedback-banner.fail { background: rgba(232,52,26,.2); color: var(--rojo2); }
+
+/* ═══════════════════════════════════
+   PANTALLA: RESULTADOS
+═══════════════════════════════════ */
+#screen-resultados {
+  background: radial-gradient(ellipse at 50% 30%, rgba(245,200,66,.12) 0%, transparent 60%),
+              linear-gradient(180deg, #0d0d0f 0%, #1a0a04 100%);
+  gap: 1rem;
+}
+
+.result-titulo {
+  font-family: var(--bebas);
+  font-size: clamp(2rem, 8vw, 4rem);
+  letter-spacing: .05em;
+  text-align: center;
+  background: linear-gradient(180deg, #fff 0%, var(--oro) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.result-avatar-grande {
+  font-size: clamp(3rem, 12vw, 5rem);
+  animation: floatY 2.5s ease-in-out infinite;
+  filter: drop-shadow(0 0 20px rgba(245,200,66,.5));
+}
+
+.result-stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: .8rem;
+  width: 100%;
+  max-width: 360px;
+}
+.stat-card {
+  background: var(--gris1);
+  border: 1px solid var(--gris2);
+  border-radius: 12px;
+  padding: .8rem .5rem;
+  text-align: center;
+}
+.stat-num {
+  font-family: var(--bebas);
+  font-size: 1.8rem;
+  color: var(--oro);
+  line-height: 1;
+}
+.stat-label {
+  font-size: .68rem;
+  font-weight: 700;
+  color: rgba(240,232,208,.5);
+  text-transform: uppercase;
+  letter-spacing: .1em;
+  margin-top: .2rem;
+}
+
+/* RANKING */
+.ranking-box {
+  width: 100%;
+  max-width: 400px;
+  background: var(--gris1);
+  border: 1px solid var(--gris2);
+  border-radius: 14px;
+  overflow: hidden;
+}
+.ranking-titulo {
+  background: var(--gris2);
+  padding: .6rem 1rem;
+  font-family: var(--bebas);
+  font-size: 1.1rem;
+  letter-spacing: .15em;
+  color: var(--oro);
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+}
+.ranking-lista {
+  max-height: 240px;
+  overflow-y: auto;
+}
+.ranking-item {
+  display: flex;
+  align-items: center;
+  gap: .8rem;
+  padding: .6rem 1rem;
+  border-bottom: 1px solid var(--gris2);
+  font-size: .88rem;
+  font-weight: 700;
+  transition: background .2s;
+}
+.ranking-item:last-child { border-bottom: none; }
+.ranking-item.yo { background: rgba(245,200,66,.08); }
+.ranking-pos {
+  font-family: var(--bebas);
+  font-size: 1.2rem;
+  width: 28px;
+  text-align: center;
+}
+.pos-1 { color: #ffd700; }
+.pos-2 { color: #c0c0c0; }
+.pos-3 { color: #cd7f32; }
+.ranking-av { font-size: 1.2rem; }
+.ranking-nombre { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ranking-score {
+  font-family: var(--bebas);
+  font-size: 1rem;
+  color: var(--oro);
+  white-space: nowrap;
+}
+.ranking-tiempo {
+  font-size: .7rem;
+  color: rgba(240,232,208,.4);
+  white-space: nowrap;
+}
+
+.btns-result {
+  display: flex;
+  gap: .8rem;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.btn-revancha {
+  background: linear-gradient(135deg, var(--verde2), var(--verde));
+  color: #fff;
+  font-family: var(--bebas);
+  font-size: 1.3rem;
+  letter-spacing: .1em;
+  padding: .8rem 2rem;
+  border: none;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: all .2s;
+  box-shadow: 0 6px 20px rgba(34,197,94,.4);
+}
+.btn-revancha:hover { transform: translateY(-2px); }
+.btn-menu {
+  background: var(--gris1);
+  color: var(--crema);
+  font-family: var(--bebas);
+  font-size: 1.3rem;
+  letter-spacing: .1em;
+  padding: .8rem 2rem;
+  border: 2px solid var(--gris2);
+  border-radius: 12px;
+  cursor: pointer;
+  transition: all .2s;
+}
+.btn-menu:hover { border-color: var(--crema); }
+
+/* ═══════════════════════════════════
+   OVERLAY TIEMPO AGOTADO
+═══════════════════════════════════ */
+.timeout-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,.8);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .3s;
+}
+.timeout-overlay.show {
+  opacity: 1;
+  pointer-events: all;
+}
+.timeout-box {
+  background: var(--gris1);
+  border: 2px solid var(--rojo);
+  border-radius: 20px;
+  padding: 2rem;
+  text-align: center;
+  max-width: 280px;
+}
+.timeout-icon { font-size: 3rem; margin-bottom: .5rem; }
+.timeout-titulo {
+  font-family: var(--bebas);
+  font-size: 2rem;
+  color: var(--rojo2);
+  letter-spacing: .1em;
+  margin-bottom: .5rem;
+}
+.timeout-sub {
+  font-size: .9rem;
+  color: rgba(240,232,208,.7);
+  margin-bottom: 1.5rem;
+}
+.btn-timeout {
+  background: linear-gradient(135deg, var(--rojo), var(--rojo2));
+  color: #fff;
+  font-family: var(--bebas);
+  font-size: 1.2rem;
+  letter-spacing: .1em;
+  padding: .7rem 2rem;
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+/* Partículas de lava */
+@keyframes lava-sube {
+  from { transform: translateY(0) scaleX(1); opacity: .8; }
+  to { transform: translateY(-60px) scaleX(1.2); opacity: 0; }
+}
+
+/* Animación subida de personaje */
+@keyframes bounce-up {
+  0% { transform: translateY(0); }
+  30% { transform: translateY(-20px) scaleY(1.1); }
+  60% { transform: translateY(5px) scaleY(.95); }
+  100% { transform: translateY(0); }
+}
+@keyframes shake-down {
+  0%,100% { transform: translateX(0); }
+  25% { transform: translateX(-8px); }
+  75% { transform: translateX(8px); }
+}
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════ PANTALLA INICIO ═══════════════════════ -->
+<div id="screen-inicio" class="screen active">
+  <div class="logo-torre">🏛️</div>
+  <div class="titulo-juego">Ascenso a la<br>Memoria</div>
+  <div class="subtitulo-juego">⚡ Torre del Olvido ⚡</div>
+  <p class="descripcion-juego">Respondé correctamente para subir la torre. Cada error baja un piso y la Lava sube. ¡60 segundos por pregunta — el tiempo también cuenta!</p>
+
+  <div class="avatar-selector">
+    <div class="avatar-label">Elegí tu personaje</div>
+    <div class="avatares-grid">
+      <button class="av-btn sel" data-av="🧑‍🎓" onclick="selAvatar(this)">🧑‍🎓</button>
+      <button class="av-btn" data-av="👩‍🏫" onclick="selAvatar(this)">👩‍🏫</button>
+      <button class="av-btn" data-av="🧑‍🔬" onclick="selAvatar(this)">🧑‍🔬</button>
+      <button class="av-btn" data-av="🦸" onclick="selAvatar(this)">🦸</button>
+      <button class="av-btn" data-av="🧙" onclick="selAvatar(this)">🧙</button>
+      <button class="av-btn" data-av="🤖" onclick="selAvatar(this)">🤖</button>
+      <button class="av-btn" data-av="🦊" onclick="selAvatar(this)">🦊</button>
+      <button class="av-btn" data-av="🐧" onclick="selAvatar(this)">🐧</button>
+    </div>
+  </div>
+
+  <input class="nombre-input" id="input-nombre" type="text" maxlength="18" placeholder="Tu nombre o apodo" autocomplete="off" autocorrect="off">
+  <button class="btn-jugar" onclick="iniciarJuego()">⚡ ¡ESCALAR! ⚡</button>
+</div>
+
+<!-- ═══════════════════════ PANTALLA JUEGO ═══════════════════════ -->
+<div id="screen-juego" class="screen">
+  <div class="juego-layout">
+
+    <!-- HUD -->
+    <div class="hud">
+      <div class="hud-piso" id="hud-piso">PISO 1</div>
+      <div class="hud-jugador">
+        <span class="hud-avatar" id="hud-avatar">🧑‍🎓</span>
+        <span class="hud-nombre" id="hud-nombre">Jugador</span>
+      </div>
+      <div class="hud-vidas" id="hud-vidas">❤️❤️❤️</div>
+      <div class="timer-wrap">
+        <svg class="timer-svg" width="46" height="46" viewBox="0 0 46 46">
+          <circle class="timer-bg" cx="23" cy="23" r="20"/>
+          <circle class="timer-ring" id="timer-ring" cx="23" cy="23" r="20"/>
+        </svg>
+        <div class="timer-num" id="timer-num">60</div>
+      </div>
+    </div>
+
+    <!-- TORRE CANVAS -->
+    <div class="torre-area">
+      <canvas id="canvas-torre"></canvas>
+    </div>
+
+    <!-- PREGUNTA -->
+    <div class="pregunta-area">
+      <div class="feedback-banner" id="feedback-banner"></div>
+      <div class="pregunta-num" id="pregunta-num">PREGUNTA 1 / 20</div>
+      <div class="pregunta-texto" id="pregunta-texto">Cargando...</div>
+      <div class="opciones-grid" id="opciones-grid"></div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ═══════════════════════ PANTALLA RESULTADOS ═══════════════════════ -->
+<div id="screen-resultados" class="screen">
+  <div class="result-titulo" id="result-titulo">¡LO LOGRASTE!</div>
+  <div class="result-avatar-grande" id="result-avatar">🧑‍🎓</div>
+  <div class="result-stats">
+    <div class="stat-card">
+      <div class="stat-num" id="stat-piso">0</div>
+      <div class="stat-label">Piso máximo</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num" id="stat-correctas">0</div>
+      <div class="stat-label">Correctas</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num" id="stat-tiempo">0s</div>
+      <div class="stat-label">Tiempo total</div>
+    </div>
+  </div>
+
+  <div class="ranking-box">
+    <div class="ranking-titulo">🏆 Mejores jugadores</div>
+    <div class="ranking-lista" id="ranking-lista"></div>
+  </div>
+
+  <div class="btns-result">
+    <button class="btn-revancha" onclick="revancha()">🔁 REVANCHA</button>
+    <button class="btn-menu" onclick="irMenu()">🏠 MENÚ</button>
+  </div>
+</div>
+
+<!-- OVERLAY TIEMPO AGOTADO -->
+<div class="timeout-overlay" id="timeout-overlay">
+  <div class="timeout-box">
+    <div class="timeout-icon">⏰</div>
+    <div class="timeout-titulo">¡TIEMPO!</div>
+    <div class="timeout-sub">Se agotó el minuto. Bajás un piso y la Lava sube más.</div>
+    <button class="btn-timeout" onclick="cerrarTimeout()">↓ CONTINUAR</button>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════
+//  PREGUNTAS
+// ═══════════════════════════════════════════
+const PREGUNTAS = [
+  { q:"¿En qué fecha se produjo el golpe de Estado que inició la última dictadura argentina?", ops:["24 de marzo de 1976","23 de mayo de 1975","16 de junio de 1977","12 de octubre de 1974"], ok:0 },
+  { q:"¿Cuántas personas se estima que fueron detenidas-desaparecidas durante la dictadura?", ops:["30.000","5.000","15.000","50.000"], ok:0 },
+  { q:"¿Cómo se llamó la comisión que investigó los crímenes de la dictadura y publicó el informe 'Nunca Más'?", ops:["CONADEP","CORREPI","INDEC","CONADU"], ok:0 },
+  { q:"¿Quién presidió la Junta Militar que tomó el poder el 24 de marzo de 1976?", ops:["Jorge Rafael Videla","Emilio Massera","Leopoldo Galtieri","Roberto Viola"], ok:0 },
+  { q:"¿En qué año marcharon por primera vez las Madres de Plaza de Mayo?", ops:["1977","1975","1980","1983"], ok:0 },
+  { q:"¿Qué símbolo utilizan las Madres de Plaza de Mayo?", ops:["Un pañuelo blanco","Una bandera azul","Una cinta negra","Un brazalete rojo"], ok:0 },
+  { q:"¿Cómo se llamó el informe publicado por la CONADEP en 1984?", ops:["Nunca Más","La verdad duele","Memoria viva","El libro negro"], ok:0 },
+  { q:"¿Qué evento deportivo organizó la dictadura en 1978 como propaganda?", ops:["Copa del Mundo de Fútbol","Juegos Panamericanos","Tour de France","Copa Davis"], ok:0 },
+  { q:"¿En qué año se inició la Guerra de Malvinas?", ops:["1982","1980","1984","1979"], ok:0 },
+  { q:"¿Qué organismo investigó los crímenes de la dictadura para el Juicio a las Juntas de 1985?", ops:["La Cámara Federal","La Corte Suprema","El Senado","Interpol"], ok:0 },
+  { q:"¿Cómo se llamó la operación coordinada entre las dictaduras del Cono Sur apoyada por EE.UU.?", ops:["Plan Cóndor","Operación Alfa","Plan Austral","Operación Sur"], ok:0 },
+  { q:"¿Quién fue el escritor que presidió la CONADEP?", ops:["Ernesto Sábato","Jorge Luis Borges","Julio Cortázar","Manuel Puig"], ok:0 },
+  { q:"¿Cuándo se produjo el retorno de la democracia en Argentina?", ops:["10 de diciembre de 1983","25 de mayo de 1984","9 de julio de 1982","24 de marzo de 1984"], ok:0 },
+  { q:"¿Qué fueron los 'vuelos de la muerte'?", ops:["Vuelos donde arrojaban detenidos al río","Vuelos militares de vigilancia","Operativos aéreos de captura","Vuelos de exiliados políticos"], ok:0 },
+  { q:"¿Cómo se llamaba el mayor centro clandestino de detención en Buenos Aires?", ops:["ESMA","Casa Rosada","Campo de Mayo","La Perla"], ok:0 },
+  { q:"¿Qué organización busca a los nietos apropiados por el régimen?", ops:["Abuelas de Plaza de Mayo","Madres de la Patria","Liga Argentina","Comité pro DDHH"], ok:0 },
+  { q:"¿Cuántos comandantes militares fueron condenados en el Juicio a las Juntas de 1985?", ops:["5","3","9","7"], ok:0 },
+  { q:"¿Qué presidente democrático creó la CONADEP?", ops:["Raúl Alfonsín","Carlos Menem","Néstor Kirchner","Fernando de la Rúa"], ok:0 },
+  { q:"¿Cómo se denominó el régimen militar argentino entre 1976 y 1983?", ops:["Proceso de Reorganización Nacional","Revolución Argentina","Gobierno de Orden","Junta Patriótica"], ok:0 },
+  { q:"¿Qué expresión se convirtió en símbolo de la demanda de los organismos de DDHH?", ops:["Memoria, Verdad y Justicia","Paz, Amor y Libertad","Verdad y Reconciliación","Nunca Jamás"], ok:0 },
+];
+
+// ═══════════════════════════════════════════
+//  ESTADO DEL JUEGO
+// ═══════════════════════════════════════════
+let jugador = { nombre:"", avatar:"🧑‍🎓" };
+let estado = {
+  pisoActual: 1,
+  pisoMax: 1,
+  vidas: 3,
+  preguntaIdx: 0,
+  correctas: 0,
+  tiempoTotal: 0,
+  tiempoUsadoEnPregunta: 0,
+  timerInterval: null,
+  segundosRestantes: 60,
+  respondida: false,
+  gameOver: false,
+  pregsOrden: [],
+  personajeY: 0,    // posición Y del personaje en la torre (0 = piso base)
+  lavaY: 0,         // hasta qué piso llega la lava
+  animFrame: null,
+};
+
+const PISOS_TOTAL = 12;
+const TIEMPO_PREGUNTA = 60;
+const PERDIDA_TIEMPO = 10; // segundos restantes mínimos para bonus
+
+let ranking = JSON.parse(localStorage.getItem('ranking_memoria') || '[]');
+
+// ═══════════════════════════════════════════
+//  CANVAS — TORRE VISUAL
+// ═══════════════════════════════════════════
+let canvas, ctx;
+let torreState = {
+  personajeYpx: 0,   // Y en píxeles (desde abajo)
+  lavaYpx: 0,        // Y de la lava en píxeles (desde abajo)
+  targetPersonajeY: 0,
+  targetLavaY: 0,
+  personajeX: 0,
+  animPersonaje: 0,  // 0=idle, 1=subiendo, -1=bajando
+  lavaOlas: [],
+  particulas: [],
+};
+
+function initCanvas() {
+  canvas = document.getElementById('canvas-torre');
+  ctx = canvas.getContext('2d');
+  resizeCanvas();
+  window.addEventListener('resize', resizeCanvas);
+  // init olas de lava
+  for(let i=0;i<8;i++){
+    torreState.lavaOlas.push({ x: Math.random(), speed: 0.3+Math.random()*0.5, phase: Math.random()*Math.PI*2 });
+  }
+  torreState.lavaYpx = canvas.height; // empieza fuera de pantalla
+  torreState.targetLavaY = canvas.height;
+  requestAnimationFrame(dibujarTorre);
+}
+
+function resizeCanvas() {
+  const area = document.querySelector('.torre-area');
+  canvas.width = area.clientWidth;
+  canvas.height = area.clientHeight;
+  calcTargets();
+}
+
+function calcTargets() {
+  const h = canvas.height;
+  const w = canvas.width;
+  const pisoAltura = h / (PISOS_TOTAL + 2);
+
+  // Posición del personaje: piso 1 = abajo, piso max = arriba
+  const pisoNorm = (estado.pisoActual - 1) / PISOS_TOTAL;
+  torreState.targetPersonajeY = h - pisoAltura * 1.5 - pisoNorm * (h - pisoAltura * 2.5);
+  torreState.personajeX = w / 2;
+
+  // Lava: empieza fuera, sube con cada error
+  const lavaNorm = Math.max(0, estado.lavaY) / PISOS_TOTAL;
+  torreState.targetLavaY = h - lavaNorm * (h * 0.75);
+}
+
+let t = 0;
+function dibujarTorre(ts) {
+  torreState.animFrame = requestAnimationFrame(dibujarTorre);
+  t += 0.016;
+  const w = canvas.width;
+  const h = canvas.height;
+
+  // Smooth interpolation
+  torreState.personajeYpx += (torreState.targetPersonajeY - torreState.personajeYpx) * 0.08;
+  torreState.lavaYpx += (torreState.targetLavaY - torreState.lavaYpx) * 0.04;
+
+  ctx.clearRect(0,0,w,h);
+
+  // Fondo cielo oscuro degradado
+  const skyGrad = ctx.createLinearGradient(0,0,0,h);
+  skyGrad.addColorStop(0, '#050508');
+  skyGrad.addColorStop(0.5, '#0d0d16');
+  skyGrad.addColorStop(1, '#1a0505');
+  ctx.fillStyle = skyGrad;
+  ctx.fillRect(0,0,w,h);
+
+  // Estrellas
+  ctx.fillStyle='rgba(255,255,255,0.6)';
+  for(let i=0;i<30;i++){
+    const sx=(Math.sin(i*137.5)*0.5+0.5)*w;
+    const sy=(Math.cos(i*97.3)*0.5+0.5)*h*0.6;
+    const br=0.5+0.5*Math.sin(t*2+i);
+    ctx.globalAlpha=br*0.5;
+    ctx.fillRect(sx,sy,1.5,1.5);
+  }
+  ctx.globalAlpha=1;
+
+  // TORRE — pilares laterales
+  const pisoAltura = h / (PISOS_TOTAL + 2);
+  const torreW = w * 0.55;
+  const torreX = (w - torreW) / 2;
+
+  // Sombra torre
+  ctx.shadowColor = 'rgba(245,200,66,0.15)';
+  ctx.shadowBlur = 20;
+
+  // Fondo torre (interior)
+  ctx.fillStyle = 'rgba(30,25,15,0.6)';
+  ctx.fillRect(torreX, 0, torreW, h);
+  ctx.shadowBlur = 0;
+
+  // Pilares
+  ctx.fillStyle = 'rgba(80,70,40,0.9)';
+  ctx.fillRect(torreX, 0, 10, h);
+  ctx.fillRect(torreX + torreW - 10, 0, 10, h);
+
+  // Pisos de la torre
+  for(let p=0; p<=PISOS_TOTAL; p++){
+    const y = h - pisoAltura * 1.5 - p * pisoAltura;
+    const esPisoActual = (p+1 === estado.pisoActual);
+
+    // Línea del piso
+    ctx.beginPath();
+    ctx.moveTo(torreX, y);
+    ctx.lineTo(torreX+torreW, y);
+    if(esPisoActual){
+      ctx.strokeStyle='rgba(245,200,66,0.8)';
+      ctx.lineWidth=3;
+      // Glow dorado
+      ctx.shadowColor='rgba(245,200,66,0.6)';
+      ctx.shadowBlur=10;
+    } else if(p < estado.pisoActual) {
+      ctx.strokeStyle='rgba(245,200,66,0.2)';
+      ctx.lineWidth=1;
+    } else {
+      ctx.strokeStyle='rgba(80,70,40,0.4)';
+      ctx.lineWidth=1;
+    }
+    ctx.stroke();
+    ctx.shadowBlur=0;
+    ctx.lineWidth=1;
+
+    // Número de piso
+    if(p > 0 && p <= PISOS_TOTAL){
+      ctx.font = `bold ${Math.min(11, pisoAltura*0.4)}px Nunito`;
+      ctx.textAlign='right';
+      ctx.fillStyle = esPisoActual ? 'rgba(245,200,66,0.9)' : 'rgba(240,232,208,0.2)';
+      ctx.fillText('P'+p, torreX-4, y-4);
+    }
+  }
+  ctx.textAlign='center';
+
+  // ── PERSONAJE ──
+  const pY = torreState.personajeYpx;
+  const pX = torreState.personajeX;
+
+  // Sombra del personaje
+  ctx.beginPath();
+  ctx.ellipse(pX, pY+22, 16, 5, 0, 0, Math.PI*2);
+  ctx.fillStyle='rgba(0,0,0,0.3)';
+  ctx.fill();
+
+  // Animación idle (respirar)
+  const idleBob = Math.sin(t*2)*3;
+
+  // Cuerpo del personaje: emoji escalado
+  ctx.font = `${Math.min(32, w*0.08)}px serif`;
+  ctx.textAlign = 'center';
+  ctx.fillText(jugador.avatar, pX, pY + idleBob);
+
+  // Indicador "YO" encima
+  ctx.font = `bold ${Math.min(10,w*0.025)}px Nunito`;
+  ctx.fillStyle = 'rgba(245,200,66,0.9)';
+  ctx.fillText('▼ ' + (jugador.nombre.substring(0,8) || 'Tú'), pX, pY - 26 + idleBob);
+
+  // ── BARRA DE LAVA ──
+  const lavaTop = torreState.lavaYpx;
+  if(lavaTop < h) {
+    // Cuerpo de lava
+    const lavaGrad = ctx.createLinearGradient(0, lavaTop, 0, h);
+    lavaGrad.addColorStop(0, 'rgba(255,100,0,0.95)');
+    lavaGrad.addColorStop(0.3, 'rgba(220,50,0,0.9)');
+    lavaGrad.addColorStop(1, 'rgba(150,10,0,1)');
+    ctx.fillStyle = lavaGrad;
+    ctx.fillRect(0, lavaTop, w, h - lavaTop);
+
+    // Olas de la lava
+    ctx.beginPath();
+    ctx.moveTo(0, lavaTop);
+    for(let x=0; x<=w; x+=4){
+      const wave = Math.sin(x*0.04 + t*2) * 6 + Math.sin(x*0.02 + t*1.3) * 4;
+      ctx.lineTo(x, lavaTop + wave);
+    }
+    ctx.lineTo(w, h);
+    ctx.lineTo(0, h);
+    ctx.closePath();
+    const waveGrad = ctx.createLinearGradient(0,lavaTop-10,0,lavaTop+20);
+    waveGrad.addColorStop(0,'rgba(255,200,0,0.9)');
+    waveGrad.addColorStop(0.5,'rgba(255,100,0,0.95)');
+    waveGrad.addColorStop(1,'rgba(255,50,0,0.8)');
+    ctx.fillStyle=waveGrad;
+    ctx.fill();
+
+    // Brillo en el borde de la lava
+    ctx.shadowColor='rgba(255,150,0,0.8)';
+    ctx.shadowBlur=20;
+    ctx.beginPath();
+    ctx.moveTo(0,lavaTop);
+    for(let x=0;x<=w;x+=4){
+      const wave=Math.sin(x*0.04+t*2)*6+Math.sin(x*0.02+t*1.3)*4;
+      ctx.lineTo(x,lavaTop+wave);
+    }
+    ctx.strokeStyle='rgba(255,220,0,0.8)';
+    ctx.lineWidth=3;
+    ctx.stroke();
+    ctx.shadowBlur=0;
+    ctx.lineWidth=1;
+
+    // Burbujas de lava
+    for(let b=0;b<5;b++){
+      const bx=(Math.sin(b*1.7+t*0.8)*0.4+0.5)*w;
+      const by=lavaTop+10+Math.sin(b*2.3+t*1.5)*8;
+      ctx.beginPath();
+      ctx.arc(bx,by,3+Math.sin(b+t)*2,0,Math.PI*2);
+      ctx.fillStyle='rgba(255,220,0,0.6)';
+      ctx.fill();
+    }
+
+    // Texto LAVA si está cerca
+    if(lavaTop > 20){
+      ctx.font=`bold ${Math.min(12,w*0.03)}px Nunito`;
+      ctx.fillStyle='rgba(255,220,0,0.9)';
+      ctx.textAlign='center';
+      ctx.fillText('🔥 LAVA DEL OLVIDO', w/2, lavaTop-10);
+      ctx.textAlign='left';
+    }
+  }
+
+  // Partículas ascendentes de lava
+  if(Math.random()<0.15 && torreState.lavaYpx < h){
+    torreState.particulas.push({
+      x: Math.random()*w,
+      y: torreState.lavaYpx + Math.random()*20,
+      vy: -(1+Math.random()*3),
+      life: 1,
+      r: 2+Math.random()*4,
+      color: Math.random()<.5 ? 'rgba(255,180,0,' : 'rgba(255,80,0,'
+    });
+  }
+  torreState.particulas = torreState.particulas.filter(p => p.life > 0);
+  torreState.particulas.forEach(p => {
+    p.y += p.vy;
+    p.life -= 0.025;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.r*p.life, 0, Math.PI*2);
+    ctx.fillStyle = p.color + p.life.toFixed(2) + ')';
+    ctx.fill();
+  });
+
+  // ── INDICADOR DE PISO ACTUAL ──
+  ctx.font = `bold ${Math.min(13,w*0.033)}px Nunito`;
+  ctx.textAlign='center';
+  ctx.fillStyle='rgba(245,200,66,0.95)';
+  ctx.fillText('PISO ' + estado.pisoActual + ' / ' + PISOS_TOTAL, w/2, 20);
+}
+
+// ═══════════════════════════════════════════
+//  LÓGICA DE JUEGO
+// ═══════════════════════════════════════════
+function selAvatar(btn){
+  document.querySelectorAll('.av-btn').forEach(b => b.classList.remove('sel'));
+  btn.classList.add('sel');
+  jugador.avatar = btn.dataset.av;
+}
+
+function iniciarJuego(){
+  const nom = document.getElementById('input-nombre').value.trim();
+  jugador.nombre = nom || 'Jugador';
+
+  // Reset estado
+  estado.pisoActual = 1;
+  estado.pisoMax = 1;
+  estado.vidas = 3;
+  estado.preguntaIdx = 0;
+  estado.correctas = 0;
+  estado.tiempoTotal = 0;
+  estado.gameOver = false;
+  estado.lavaY = 0;
+  torreState.lavaYpx = 0;
+  torreState.targetLavaY = 0;
+
+  // Mezclar preguntas
+  estado.pregsOrden = [...PREGUNTAS].sort(() => Math.random()-.5);
+
+  // UI
+  document.getElementById('hud-avatar').textContent = jugador.avatar;
+  document.getElementById('hud-nombre').textContent = jugador.nombre.substring(0,12);
+  actualizarVidas();
+
+  mostrarPantalla('juego');
+  initCanvas();
+  calcTargets();
+  torreState.targetPersonajeY = canvas.height - 60;
+  torreState.personajeYpx = canvas.height - 60;
+
+  mostrarPregunta();
+}
+
+function mostrarPregunta(){
+  if(estado.preguntaIdx >= estado.pregsOrden.length || estado.gameOver) {
+    finJuego(true);
+    return;
+  }
+
+  const preg = estado.pregsOrden[estado.preguntaIdx];
+  estado.respondida = false;
+  estado.tiempoUsadoEnPregunta = 0;
+  estado.segundosRestantes = TIEMPO_PREGUNTA;
+
+  document.getElementById('pregunta-num').textContent =
+    'PREGUNTA ' + (estado.preguntaIdx+1) + ' / ' + estado.pregsOrden.length;
+  document.getElementById('pregunta-texto').textContent = preg.q;
+  document.getElementById('feedback-banner').className = 'feedback-banner';
+
+  // Opciones mezcladas
+  const ops = preg.ops.map((txt,i) => ({txt, correcto: i===preg.ok})).sort(()=>Math.random()-.5);
+  const grid = document.getElementById('opciones-grid');
+  grid.innerHTML = '';
+  ops.forEach(op => {
+    const btn = document.createElement('button');
+    btn.className = 'opcion-btn';
+    btn.textContent = op.txt;
+    btn.onclick = () => responder(btn, op.correcto, ops, btn);
+    grid.appendChild(btn);
+  });
+
+  document.getElementById('hud-piso').textContent = 'PISO ' + estado.pisoActual;
+  iniciarTimer();
+}
+
+function iniciarTimer(){
+  clearInterval(estado.timerInterval);
+  actualizarTimerUI(TIEMPO_PREGUNTA);
+
+  estado.timerInterval = setInterval(() => {
+    estado.segundosRestantes--;
+    estado.tiempoUsadoEnPregunta++;
+    actualizarTimerUI(estado.segundosRestantes);
+
+    if(estado.segundosRestantes <= 0){
+      clearInterval(estado.timerInterval);
+      if(!estado.respondida){
+        tiempoAgotado();
+      }
+    }
+  }, 1000);
+}
+
+function actualizarTimerUI(secs){
+  document.getElementById('timer-num').textContent = secs;
+  const ring = document.getElementById('timer-ring');
+  const pct = secs / TIEMPO_PREGUNTA;
+  const circ = 125.6;
+  ring.style.strokeDashoffset = circ * (1 - pct);
+
+  if(secs > 30) {
+    ring.style.stroke = 'var(--verde)';
+  } else if(secs > 15) {
+    ring.style.stroke = 'var(--oro)';
+  } else {
+    ring.style.stroke = 'var(--rojo2)';
+  }
+}
+
+function tiempoAgotado(){
+  if(estado.respondida || estado.gameOver) return;
+  estado.respondida = true;
+  clearInterval(estado.timerInterval);
+
+  // Penalización: bajar piso y subir lava
+  estado.tiempoTotal += TIEMPO_PREGUNTA;
+  bajarPiso();
+  document.getElementById('timeout-overlay').classList.add('show');
+}
+
+function cerrarTimeout(){
+  document.getElementById('timeout-overlay').classList.remove('show');
+  if(!estado.gameOver){
+    estado.preguntaIdx++;
+    mostrarPregunta();
+  }
+}
+
+function responder(btnEl, esCorrecta, todasOps, clickedBtn){
+  if(estado.respondida || estado.gameOver) return;
+  estado.respondida = true;
+  clearInterval(estado.timerInterval);
+
+  // Tiempo usado
+  const tiempoUsado = TIEMPO_PREGUNTA - estado.segundosRestantes;
+  estado.tiempoTotal += tiempoUsado;
+
+  // Deshabilitar botones
+  document.querySelectorAll('.opcion-btn').forEach(b => b.disabled = true);
+
+  const feedback = document.getElementById('feedback-banner');
+
+  if(esCorrecta){
+    btnEl.classList.add('correcto');
+    estado.correctas++;
+    estado.pisoActual = Math.min(estado.pisoActual+1, PISOS_TOTAL);
+    estado.pisoMax = Math.max(estado.pisoMax, estado.pisoActual);
+
+    // Bonus velocidad: si respondió antes de los 20s, la lava no sube tanto
+    const bonus = tiempoUsado < 20 ? '⚡ +velocidad' : '';
+    feedback.className = 'feedback-banner show ok';
+    feedback.textContent = '✓ ¡CORRECTO! Subís un piso. ' + bonus;
+
+    calcTargets();
+    document.getElementById('hud-piso').textContent = 'PISO ' + estado.pisoActual;
+
+    setTimeout(() => {
+      estado.preguntaIdx++;
+      mostrarPregunta();
+    }, 1200);
+
+  } else {
+    btnEl.classList.add('incorrecto');
+    // Mostrar correcta
+    document.querySelectorAll('.opcion-btn').forEach(b => {
+      const oEncontrada = todasOps.find(o=>o.txt===b.textContent);
+      if(oEncontrada && oEncontrada.correcto) b.classList.add('correcto');
+    });
+
+    feedback.className = 'feedback-banner show fail';
+    feedback.textContent = '✗ Incorrecto — Bajás un piso y la Lava sube';
+
+    bajarPiso();
+
+    setTimeout(() => {
+      if(!estado.gameOver){
+        estado.preguntaIdx++;
+        mostrarPregunta();
+      }
+    }, 1600);
+  }
+}
+
+function bajarPiso(){
+  estado.vidas--;
+  estado.pisoActual = Math.max(1, estado.pisoActual - 1);
+  estado.lavaY = Math.min(PISOS_TOTAL, estado.lavaY + 1);
+  actualizarVidas();
+  calcTargets();
+  document.getElementById('hud-piso').textContent = 'PISO ' + estado.pisoActual;
+
+  if(estado.vidas <= 0 || estado.lavaY >= estado.pisoActual){
+    setTimeout(() => finJuego(false), 800);
+  }
+}
+
+function actualizarVidas(){
+  const el = document.getElementById('hud-vidas');
+  let txt = '';
+  for(let i=0;i<3;i++) txt += i < estado.vidas ? '❤️' : '🖤';
+  el.textContent = txt;
+}
+
+function finJuego(victoria){
+  estado.gameOver = true;
+  clearInterval(estado.timerInterval);
+
+  // Guardar en ranking
+  const entrada = {
+    nombre: jugador.nombre,
+    avatar: jugador.avatar,
+    piso: estado.pisoMax,
+    correctas: estado.correctas,
+    tiempo: estado.tiempoTotal,
+    fecha: Date.now(),
+    score: calcScore(),
+  };
+  ranking.push(entrada);
+  ranking.sort((a,b) => b.score - a.score || a.tiempo - b.tiempo);
+  ranking = ranking.slice(0,20);
+  localStorage.setItem('ranking_memoria', JSON.stringify(ranking));
+
+  setTimeout(() => mostrarResultados(victoria, entrada), 800);
+}
+
+function calcScore(){
+  // Score = (pisoMax * 1000) + (correctas * 500) - (tiempoTotal * 2)
+  return estado.pisoMax * 1000 + estado.correctas * 500 - estado.tiempoTotal * 2;
+}
+
+function mostrarResultados(victoria, entrada){
+  document.getElementById('result-titulo').textContent = victoria ? '🏆 ¡LO LOGRASTE!' : '💀 FIN DEL JUEGO';
+  document.getElementById('result-avatar').textContent = jugador.avatar;
+  document.getElementById('stat-piso').textContent = estado.pisoMax;
+  document.getElementById('stat-correctas').textContent = estado.correctas + '/' + estado.pregsOrden.length;
+  document.getElementById('stat-tiempo').textContent = formatTime(estado.tiempoTotal);
+
+  // Ranking
+  const lista = document.getElementById('ranking-lista');
+  lista.innerHTML = '';
+  ranking.slice(0,10).forEach((r,i) => {
+    const esYo = r === entrada || (r.nombre===entrada.nombre && r.fecha===entrada.fecha);
+    const div = document.createElement('div');
+    div.className = 'ranking-item' + (esYo ? ' yo' : '');
+
+    const posCol = ['pos-1','pos-2','pos-3'][i] || '';
+    const posIco = ['🥇','🥈','🥉'][i] || (i+1);
+
+    div.innerHTML = `
+      <span class="ranking-pos ${posCol}">${posIco}</span>
+      <span class="ranking-av">${r.avatar}</span>
+      <span class="ranking-nombre">${r.nombre}${esYo?' 👈':''}</span>
+      <span class="ranking-tiempo">${formatTime(r.tiempo)}</span>
+      <span class="ranking-score">${r.score.toLocaleString('es')}</span>
+    `;
+    lista.appendChild(div);
+  });
+
+  mostrarPantalla('resultados');
+}
+
+function formatTime(secs){
+  const m = Math.floor(secs/60);
+  const s = secs%60;
+  return m > 0 ? `${m}m ${s}s` : `${s}s`;
+}
+
+function revancha(){
+  if(torreState.animFrame) cancelAnimationFrame(torreState.animFrame);
+  iniciarJuego();
+}
+function irMenu(){
+  if(torreState.animFrame) cancelAnimationFrame(torreState.animFrame);
+  mostrarPantalla('inicio');
+}
+
+function mostrarPantalla(id){
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-'+id).classList.add('active');
+}
+
+// Enter para jugar
+document.getElementById('input-nombre').addEventListener('keydown', e => {
+  if(e.key==='Enter') iniciarJuego();
+});
+</script>
+</body>
+</html>
